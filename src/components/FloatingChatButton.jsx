@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTracker } from '../context/TrackerContext';
-import { chatWithAI, chatWithAIStream, analyzeSymptom, analyzePrescriptionFile } from '../api/aiApi';
+import { chatWithAI, chatWithAIStream, analyzePrescriptionFile } from '../api/aiApi';
 import '../css/FloatingChatButton.css';
 
 const fileToBase64 = (file) =>
@@ -231,7 +231,7 @@ const FloatingChatButton = () => {
         const filtered = prev.filter(
           (m, idx) => !(idx === prev.length - 1 && m.sender === 'bot' && m.type === 'chat_reply' && !m.text)
         );
-        const isConfigError = err.message?.includes('API key') || err.message?.includes('GEMINI_API_KEY') || err.message?.includes('GROQ_API_KEY');
+        const isConfigError = err.message?.toLowerCase().includes('not configured');
         return [
           ...filtered,
           {
@@ -239,7 +239,7 @@ const FloatingChatButton = () => {
             type: 'error',
             isConfigError,
             text: isConfigError
-              ? 'Conversational AI requires an API key. Please add GEMINI_API_KEY (free from aistudio.google.com) or GROQ_API_KEY to your Backend/.env file.'
+              ? 'The AI assistant is temporarily unavailable. Please try again later.'
               : err.message || 'Unable to connect to AI assistant right now. Please try again.'
           }
         ];
@@ -247,26 +247,6 @@ const FloatingChatButton = () => {
     } finally {
       setIsLoading(false);
       scrollToBottom('smooth');
-    }
-  };
-
-  // Optional secondary triage call for users who explicitly want quantitative probability scores
-  const handleRunTriage = async (text) => {
-    setIsLoading(true);
-    try {
-      const triage = await analyzeSymptom(text, user?.id);
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: 'bot',
-          type: 'symptom_result',
-          data: triage
-        }
-      ]);
-    } catch (err) {
-      console.error('Triage error:', err);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -500,11 +480,6 @@ const FloatingChatButton = () => {
                   <div className="chat-ai-result-card error-card">
                     <div className="error-header">⚠️ AI Notice</div>
                     <p className="error-text">{msg.text}</p>
-                    {msg.isConfigError && (
-                      <div className="config-hint-box" style={{ marginTop: '0.4rem' }}>
-                        <code>Backend/.env -&gt; GEMINI_API_KEY=... or GROQ_API_KEY=...</code>
-                      </div>
-                    )}
                   </div>
                 )}
               </div>

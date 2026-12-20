@@ -1,7 +1,7 @@
-const BASE_URL = 'http://localhost:8080/api';
+import { API_BASE_URL } from './config';
 
 export const registerUser = async (email, password) => {
-  const response = await fetch(`${BASE_URL}/auth/register`, {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -17,7 +17,7 @@ export const registerUser = async (email, password) => {
 };
 
 export const loginUser = async (email, password) => {
-  const response = await fetch(`${BASE_URL}/auth/login`, {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -33,7 +33,7 @@ export const loginUser = async (email, password) => {
 };
 
 export const getUserProfile = async (userId) => {
-  const response = await fetch(`${BASE_URL}/users/${userId}`);
+  const response = await fetch(`${API_BASE_URL}/users/${userId}`);
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.message || 'Failed to fetch user profile');
@@ -42,7 +42,7 @@ export const getUserProfile = async (userId) => {
 };
 
 export const updateUserProfile = async (userId, profileData) => {
-  const response = await fetch(`${BASE_URL}/users/${userId}/profile`, {
+  const response = await fetch(`${API_BASE_URL}/users/${userId}/profile`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json'
@@ -61,7 +61,7 @@ export const uploadMedicalFile = async (file) => {
   const formData = new FormData();
   formData.append('file', file);
 
-  const response = await fetch(`${BASE_URL}/upload/medical-file`, {
+  const response = await fetch(`${API_BASE_URL}/ai/upload-prescription`, {
     method: 'POST',
     body: formData
   });

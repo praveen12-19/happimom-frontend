@@ -1,30 +1,7 @@
-const BASE_URL = 'http://localhost:8080/api';
+import { API_BASE_URL } from './config';
 
 /**
- * Sends pregnancy symptoms for zero-shot classification with facebook/bart-large-mnli
- */
-export const analyzeSymptom = async (symptomText, userId = null, candidateLabels = null) => {
-  const response = await fetch(`${BASE_URL}/ai/analyze-symptom`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      symptomText,
-      userId,
-      candidateLabels
-    })
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to analyze symptoms');
-  }
-  return data;
-};
-
-/**
- * Uploads prescription/receipt file to Cloudinary, saves to database, and runs AI analysis
+ * Uploads prescription/receipt file to Cloudinary
  */
 export const analyzePrescriptionFile = async (file, userId = null, notes = '') => {
   const formData = new FormData();
@@ -36,7 +13,7 @@ export const analyzePrescriptionFile = async (file, userId = null, notes = '') =
     formData.append('notes', notes);
   }
 
-  const response = await fetch(`${BASE_URL}/ai/upload-prescription`, {
+  const response = await fetch(`${API_BASE_URL}/ai/upload-prescription`, {
     method: 'POST',
     body: formData
   });
@@ -49,35 +26,12 @@ export const analyzePrescriptionFile = async (file, userId = null, notes = '') =
 };
 
 /**
- * Direct prescription text and medication names analysis
- */
-export const analyzePrescriptionText = async (prescriptionText, userId = null, additionalNotes = '') => {
-  const response = await fetch(`${BASE_URL}/ai/analyze-prescription-text`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      prescriptionText,
-      userId,
-      additionalNotes
-    })
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to analyze prescription text');
-  }
-  return data;
-};
-
-/**
- * Conversational AI (Gemini 2.0 Flash with Groq fallback)
+ * Conversational AI (Gemini with Groq fallback)
  * Handles casual greetings, personalized maternal advice, health guidance, and file analysis.
  */
 export const chatWithAI = async (message, userId = null, history = [], fileBase64 = null, fileMimeType = null) => {
   const safeUserId = (userId && !isNaN(Number(userId))) ? Number(userId) : null;
-  const response = await fetch(`${BASE_URL}/ai/chat`, {
+  const response = await fetch(`${API_BASE_URL}/ai/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -121,7 +75,7 @@ export const chatWithAIStream = async (
   };
 
   try {
-    const response = await fetch(`${BASE_URL}/ai/chat/stream`, {
+    const response = await fetch(`${API_BASE_URL}/ai/chat/stream`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
